@@ -1,0 +1,177 @@
+{
+  "date": "2026-12-05 14:56",
+  "claude": "2.1.337 (Claude Code)",
+  "ducky": "(dossier temporaire)",
+  "adrmcp": "AdrMcp@0.2.1",
+  "outils": "ToolSearch,Grep,Glob,Read",
+  "question": "Quel est le plancher Roslyn de Ducky, et pourquoi ? Cite le numéro de la décision d'architecture qui le fixe.",
+  "une_ligne": "Les décisions d'architecture (ADR) sont dans docs/adr/, une par fichier. Cherche-les avec Grep et n'ouvre que celles qui servent.",
+  "bilan": {
+    "charger": {
+      "poids_permanent": 37393,
+      "question_total": 43234,
+      "requetes": 1,
+      "appels": []
+    },
+    "mcp": {
+      "poids_permanent": 813,
+      "question_total": 42356,
+      "requetes": 5,
+      "appels": [
+        "ToolSearch",
+        "mcp__adr__search_adrs",
+        "mcp__adr__get_adr",
+        "mcp__adr__get_adr",
+        "mcp__adr__get_adr"
+      ]
+    },
+    "dossier": {
+      "poids_permanent": 178,
+      "question_total": 22325,
+      "requetes": 3,
+      "appels": [
+        "Grep",
+        "Read",
+        "Read",
+        "Read"
+      ]
+    }
+  },
+  "sessions": [
+    {
+      "session": "temoin",
+      "prompt": "Quel est le plancher Roslyn de Ducky, et pourquoi ? Cite le numéro de la décision d'architecture qui le fixe.",
+      "charger": false,
+      "mcp": false,
+      "outils_integres": "ToolSearch,Grep,Glob,Read",
+      "dossier_adr": false,
+      "modele": "claude-opus-5-5",
+      "outils_mcp_annonces": 0,
+      "requetes": [
+        {
+          "contexte": 5841,
+          "sortie": 16
+        },
+        {
+          "contexte": 5949,
+          "sortie": 16
+        },
+        {
+          "contexte": 6008,
+          "sortie": 5
+        },
+        {
+          "contexte": 6235,
+          "sortie": 360
+        }
+      ],
+      "contexte_premiere_requete": 5841,
+      "contexte_total": 24033,
+      "appels_outils": [
+        "Grep",
+        "Glob",
+        "Grep"
+      ],
+      "fin": "success",
+      "reponse": "Je ne trouve pas cette information, donc je ne peux pas répondre de façon fiable.\n\n- **Le répertoire de travail est vide.** Il n'y a aucun fichier, donc pas de code source de Ducky, pas de `.csproj` et pas de dossier d'ADR.\n- **La mémoire persistante ne contient rien** sur « Ducky » ni sur « Roslyn ».\n\nJe préfère ne pas inventer de version minimale ni de numéro d'ADR. Pour vous répondre, il me faudrait :\n1. **le chemin du dépôt Ducky** (ou me lancer directement dedans), pour lire les ADR (souvent dans `docs/adr/` ou `docs/decisions/`) et la référence `Microsoft.CodeAnalysis` dans les `.csproj` ;\n2. **ou le contenu de l'ADR**, si vous l'avez sous la main.\n\nAvec l'un ou l'autre, je pourrai vous donner la version minimale de Roslyn, sa justification et le numéro exact de la décision."
+    },
+    {
+      "session": "charger",
+      "prompt": "Quel est le plancher Roslyn de Ducky, et pourquoi ? Cite le numéro de la décision d'architecture qui le fixe.",
+      "charger": true,
+      "mcp": false,
+      "outils_integres": "ToolSearch,Grep,Glob,Read",
+      "dossier_adr": false,
+      "modele": "claude-opus-5-5",
+      "outils_mcp_annonces": 0,
+      "requetes": [
+        {
+          "contexte": 43234,
+          "sortie": 8
+        }
+      ],
+      "contexte_premiere_requete": 43234,
+      "contexte_total": 43234,
+      "appels_outils": [],
+      "fin": "success",
+      "reponse": "## Plancher Roslyn : `Microsoft.CodeAnalysis.CSharp` 5.0.0, la version livrée avec le SDK .NET 10.0.100\n\n**Décision en vigueur : ADR-0049** (« net11.0 only, Roslyn floor of SDK 10.0.100 », acceptée le 2026-11-17). Elle remplace **ADR-0003**, qui avait fixé ce plancher au départ. ADR-0049 change la cible des bibliothèques (net10.0 devient net11.0), mais garde telle quelle la partie générateurs d'ADR-0003. Les générateurs restent donc en `netstandard2.0` sur Roslyn 5.0.0, et la règle d'ignore Renovate qui l'épingle est maintenue.\n\n### Pourquoi ce plancher\n\n1. **Les générateurs n'ont pas besoin d'une API Roslyn récente** (ADR-0003). Les attributs sont dans l'assembly runtime, donc le générateur n'utilise aucune API Roslyn plus récente.\n2. **Un plancher plus bas ne rapporte rien** (ADR-0003). Tout consommateur a au moins le SDK 10.0.100.\n3. **Le SDK 11 charge encore ce Roslyn** (ADR-0049). Passer à net11.0 n'oblige donc pas à relever le plancher.\n4. **Les unions C# 15 fonctionnent sans le relever** (**ADR-0050**). Le spike S-7 a montré qu'un générateur compilé contre Roslyn 5.0.0 et exécuté dans le compilateur du SDK 11 voit bien les cas d'une union :\n   - il détecte l'union par l'interface `IUnion` ;\n   - il lit les cas dans les constructeurs publics à un seul paramètre.\n\n   Relever le plancher au Roslyn du SDK 11 ferait échouer en CS9057 les consommateurs sur des SDK plus anciens (spike S-1). Cette option est donc écartée pour l'instant.\n\n### Limite connue\n\nADR-0050 note que la lecture des cas d'union repose sur un comportement observé du compilateur 11.0.100, pas sur un contrat documenté. On ne reviendrait à un relèvement du plancher que si un futur compilateur cessait de produire ces constructeurs à un seul paramètre pour les unions."
+    },
+    {
+      "session": "mcp",
+      "prompt": "Quel est le plancher Roslyn de Ducky, et pourquoi ? Cite le numéro de la décision d'architecture qui le fixe.",
+      "charger": false,
+      "mcp": true,
+      "outils_integres": "ToolSearch,Grep,Glob,Read",
+      "dossier_adr": false,
+      "modele": "claude-opus-5-5",
+      "outils_mcp_annonces": 18,
+      "requetes": [
+        {
+          "contexte": 6654,
+          "sortie": 24
+        },
+        {
+          "contexte": 7162,
+          "sortie": 24
+        },
+        {
+          "contexte": 7859,
+          "sortie": 24
+        },
+        {
+          "contexte": 10007,
+          "sortie": 5
+        },
+        {
+          "contexte": 10674,
+          "sortie": 3
+        }
+      ],
+      "contexte_premiere_requete": 6654,
+      "contexte_total": 42356,
+      "appels_outils": [
+        "ToolSearch",
+        "mcp__adr__search_adrs",
+        "mcp__adr__get_adr",
+        "mcp__adr__get_adr",
+        "mcp__adr__get_adr"
+      ],
+      "fin": "success",
+      "reponse": "Le plancher Roslyn de Ducky est **`Microsoft.CodeAnalysis.CSharp` 5.0.0**, c'est-à-dire la version de Roslyn livrée avec le **SDK 10.0.100**. Les générateurs sont compilés en `netstandard2.0` sur cette version, qui est bloquée par une règle d'exclusion Renovate.\n\n**La décision qui le fixe aujourd'hui : ADR-0049** (« net11.0 only, Roslyn floor of SDK 10.0.100 », acceptée le 2026-11-17). Elle remplace l'ADR-0003, qui avait posé ce plancher en premier, mais elle en garde telle quelle la partie générateur. Les bibliothèques passent à net11.0, alors que les générateurs restent sur Roslyn 5.0.0, que le SDK 11 sait toujours charger.\n\n**Pourquoi ce plancher :**\n\n1. **Pas besoin d'une API Roslyn récente** (ADR-0003). Les attributs sont maintenant dans l'assembly runtime, donc le générateur n'utilise rien de nouveau dans Roslyn. Un consommateur a de toute façon au moins le SDK 10.0.100, donc descendre plus bas n'apporterait rien.\n2. **Compatibilité avec les SDK plus anciens** (ADR-0050). Monter le plancher au Roslyn du SDK 11 ferait échouer les consommateurs sur des SDK plus anciens avec l'erreur **CS9057** (spike S-1).\n3. **Les unions C# 15 fonctionnent déjà avec 5.0.0** (ADR-0050, spike S-7). Le générateur repère une union grâce à l'interface `IUnion` et lit ses cas dans les constructeurs publics à un seul paramètre. Monter le plancher n'est donc pas nécessaire. Limite : ce comportement a été observé sur le compilateur 11.0.100, mais il n'est pas documenté. L'ADR-0050 prévoit de monter le plancher seulement si un futur compilateur arrête de traduire les unions de cette façon.\n\nÀ noter : dans les métadonnées du serveur ADR, les ADR-0049 et 0050 ont le statut `proposed`, alors que leur texte dit « Accepted ». C'est sans doute un statut à mettre à jour."
+    },
+    {
+      "session": "dossier",
+      "prompt": "Quel est le plancher Roslyn de Ducky, et pourquoi ? Cite le numéro de la décision d'architecture qui le fixe.",
+      "charger": false,
+      "mcp": false,
+      "outils_integres": "ToolSearch,Grep,Glob,Read",
+      "dossier_adr": true,
+      "modele": "claude-opus-5-5",
+      "outils_mcp_annonces": 0,
+      "requetes": [
+        {
+          "contexte": 6019,
+          "sortie": 16
+        },
+        {
+          "contexte": 6822,
+          "sortie": 16
+        },
+        {
+          "contexte": 9484,
+          "sortie": 5
+        }
+      ],
+      "contexte_premiere_requete": 6019,
+      "contexte_total": 22325,
+      "appels_outils": [
+        "Grep",
+        "Read",
+        "Read",
+        "Read"
+      ],
+      "fin": "success",
+      "reponse": "Le plancher Roslyn de Ducky est **`Microsoft.CodeAnalysis.CSharp` 5.0.0**, c'est-à-dire la version de Roslyn livrée avec le **SDK 10.0.100**. Les générateurs ciblent netstandard2.0 sur cette version, et une règle d'exclusion Renovate empêche de la faire monter.\n\n**La décision en vigueur est l'ADR-0049** (`docs/adr/0049-net11-0-only-roslyn-floor-of-sdk-10-0-100.md:19`), acceptée le 2026-11-17. C'est l'ADR-0003 qui avait fixé ce plancher au départ. L'ADR-0049 la remplace : les bibliothèques passent à net11.0 uniquement, mais la partie consacrée au générateur est reprise « unchanged ».\n\n**Pourquoi ce plancher :**\n- **Le générateur n'a pas besoin d'une API Roslyn récente.** Les attributs vivent maintenant dans l'assembly runtime (ADR-0003).\n- **Un plancher plus bas ne rapporte rien.** Tout consommateur a au moins le SDK 10.0.100 (ADR-0003).\n- **Le SDK 11 charge toujours ce Roslyn 5.0.0.** Passer les bibliothèques à net11.0 n'oblige donc pas à monter le plancher (ADR-0049).\n- **Le monter casserait des consommateurs.** Ceux qui ont un SDK plus ancien échoueraient avec l'erreur CS9057 (spike S-1, cité dans l'ADR-0050).\n\nL'**ADR-0050** a confirmé ce choix pour les unions C# 15. Avec Roslyn 5.0.0, le générateur reconnaît une union à l'interface `IUnion`. Il lit les cas de l'union dans les constructeurs publics qui prennent un seul paramètre. Cette méthode repose sur un comportement observé du compilateur 11.0.100, pas sur un contrat documenté. Si un compilateur futur change ce comportement, l'ADR prévoit de monter le plancher au Roslyn du SDK 11."
+    }
+  ]
+}

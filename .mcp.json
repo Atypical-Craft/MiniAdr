@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "decisions": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "MiniAdr",
+        "--",
+        "docs/adr"
+      ],
+      "env": {}
+    }
+  }
+}
