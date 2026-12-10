@@ -1,7 +1,7 @@
 # MiniAdr
 
 Le serveur MCP en C# écrit par Claude Code dans la vidéo
-**[Créer un serveur MCP en C# avec Claude Code (pas à pas)](LIEN_VIDEO)** de la chaîne Atypical Craft.
+**[Créer un serveur MCP en C# avec Claude Code (pas à pas)](https://youtu.be/RV9sKrqleOo)** de la chaîne Atypical Craft.
 
 Il sert à un agent les décisions d'architecture (ADR) d'un projet, avec trois outils en lecture seule :
 `list_adrs`, `search_adrs` et `get_adr` (qui peut ne renvoyer que certaines sections d'une fiche).
